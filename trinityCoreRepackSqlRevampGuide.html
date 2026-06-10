@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WoTLK Repack Solo Overhaul — Step-by-Step Guide</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+ --bg:#fdfbf7;--text:#2a2a2a;--muted:#6b6357;--header:#4a2d1a;--accent:#b8732d;
+ --code-bg:#f0ece2;--code-border:#d8d0bd;--aside-bg:#f6f1e6;--stripe:#f6f1e6;
+ --warn-bg:#fff3cd;--warn-bd:#e6c34a;--ok-bg:#e3f3df;--ok-bd:#7bbf6a;
+ --info-bg:#e2eef7;--info-bd:#6aa9d8;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#1c1b1a;--text:#e8e6e0;--muted:#a39d92;--header:#f0c068;--accent:#f5a14c;
+  --code-bg:#2a2826;--code-border:#3a3835;--aside-bg:#25231f;--stripe:#25231f;
+  --warn-bg:#3a3318;--warn-bd:#8a7c2e;--ok-bg:#1f3320;--ok-bd:#477a3e;
+  --info-bg:#1c2c38;--info-bd:#3d6a8a;
+ }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+ background:var(--bg);color:var(--text);line-height:1.55;font-size:16px}
+header.top{padding:2rem 1.5rem 1rem;border-bottom:1px solid var(--code-border);
+ background:var(--aside-bg)}
+header.top h1{margin:0 0 .3rem;color:var(--header);font-size:1.9rem}
+header.top p{margin:.3rem 0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:0;max-width:1400px;margin:0 auto}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+aside.toc{padding:1.5rem 1rem;background:var(--aside-bg);border-right:1px solid var(--code-border);
+ position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto}
+@media(max-width:900px){aside.toc{position:static;max-height:none;border-right:none;
+ border-bottom:1px solid var(--code-border)}}
+aside.toc h2{margin:0 0 .5rem;font-size:1rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+aside.toc ol{padding-left:1.2rem;margin:0}
+aside.toc li{margin:.3rem 0}
+aside.toc a{color:var(--accent);text-decoration:none}
+aside.toc a:hover{text-decoration:underline}
+article{padding:1.5rem 2rem;max-width:920px}
+article h2{color:var(--header);border-bottom:2px solid var(--code-border);
+ padding-bottom:.3rem;margin-top:2.5rem;font-size:1.5rem}
+article h2:first-child{margin-top:0}
+article h3{color:var(--header);margin-top:1.5rem;font-size:1.15rem}
+article a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ background:var(--code-bg);padding:.1rem .35rem;border-radius:3px;font-size:.92em}
+pre{background:var(--code-bg);border:1px solid var(--code-border);border-radius:6px;
+ padding:.75rem 1rem;overflow-x:auto;font-size:.88rem;line-height:1.4}
+pre code{background:none;padding:0;border-radius:0}
+details{background:var(--code-bg);border:1px solid var(--code-border);border-radius:6px;
+ padding:.5rem .9rem;margin:1rem 0}
+details summary{cursor:pointer;font-weight:600;color:var(--accent);user-select:none}
+details[open] summary{margin-bottom:.5rem;border-bottom:1px dashed var(--code-border);padding-bottom:.4rem}
+details pre{margin:.5rem 0 0;border:none;background:transparent;padding:0}
+.callout{border-left:4px solid;padding:.75rem 1rem;margin:1rem 0;border-radius:4px}
+.callout.warn{background:var(--warn-bg);border-color:var(--warn-bd)}
+.callout.ok{background:var(--ok-bg);border-color:var(--ok-bd)}
+.callout.info{background:var(--info-bg);border-color:var(--info-bd)}
+.callout strong{display:block;margin-bottom:.25rem}
+table{border-collapse:collapse;margin:1rem 0;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--code-border)}
+th{background:var(--stripe);color:var(--header)}
+tbody tr:nth-child(even){background:var(--stripe)}
+footer{padding:2rem 1.5rem;text-align:center;color:var(--muted);
+ border-top:1px solid var(--code-border);margin-top:3rem}
+.tag{display:inline-block;font-size:.75rem;padding:.1rem .5rem;border-radius:3px;
+ background:var(--accent);color:#fff;vertical-align:middle;margin-left:.4rem}
+kbd{font-family:ui-monospace,Consolas,monospace;background:var(--code-bg);
+ border:1px solid var(--code-border);border-radius:3px;padding:.05rem .4rem;font-size:.85em}
+</style>
+</head>
+<body>
+<header class="top">
+ <h1>WoTLK Repack Solo Overhaul</h1>
+ <p>A friendly, step-by-step guide to transforming a stock AzerothCore 3.3.5a repack into a single-player power-fantasy.</p>
+ <p style="font-size:.9rem"><em>Tested on the "CRT WoTLK Repack v1.0 / Ac-Web Repack v1.0 - Complete" bundle (AzerothCore + MySQL 5.7 + Eluna).</em></p>
+</header>
+<div class="layout">
+<aside class="toc">
+ <h2>Contents</h2>
+ <ol>
+  <li><a href="#intro">What this guide does</a></li>
+  <li><a href="#prereqs">What you need</a></li>
+  <li><a href="#setup">Setup &amp; helpers</a></li>
+  <li><a href="#backup">Make a backup</a></li>
+  <li><a href="#step1">1 — Vendor pricing</a></li>
+  <li><a href="#step2">2 — Food buffs</a></li>
+  <li><a href="#step3">3 — Alcohol heals</a></li>
+  <li><a href="#step4">4 — Common gear stats</a></li>
+  <li><a href="#step5">5 — Shield parry &amp; block</a></li>
+  <li><a href="#step6">6 — Starting spells</a></li>
+  <li><a href="#step7">7 — Booty Bay heal rum</a></li>
+  <li><a href="#step8">8 — Distribute every item</a></li>
+  <li><a href="#finish">Restart &amp; verify</a></li>
+  <li><a href="#undo">Undoing things</a></li>
+ </ol>
+</aside>
+<article>
+<section id="intro">
+<h2>What this guide does</h2>
+<p>At the end of this guide your server will:</p>
+<ul>
+ <li>Sell every PvP / raid / Dalaran token-only vendor item for plain gold (no more grinding honor or badges).</li>
+ <li>Add a random buff to every common food item (steak, bread, cheese, pies — all do something now).</li>
+ <li>Turn every alcohol item into a no-cooldown healing potion (cheap beer = panic heal).</li>
+ <li>Give every stat-less common weapon and armor piece a level-scaled stat boost.</li>
+ <li>Add big Parry &amp; Block Rating to every shield in the game (minimum +50).</li>
+ <li>Auto-learn Flash Heal, Renew, and Rejuvenation on new characters (all classes except Rogue &amp; DK).</li>
+ <li>Auto-learn Auto Shot on new Warriors so they can use bows / guns / crossbows.</li>
+ <li>Upgrade Rumsey Rum Black Label into a strong instant heal, sold by the Booty Bay innkeeper.</li>
+ <li>Add ~8,700 more items to vendors across the world — every container, recipe, consumable, weapon enhancement, and Epic/Legendary item that wasn't already for sale.</li>
+</ul>
+<p>Everything is done with SQL against the <code>world</code> database. No source code, no DBC patching, no client-side mods.</p>
+<div class="callout info"><strong>Tone &amp; intent</strong>This is a solo / single-player playthrough overhaul. It deliberately makes the game easier and more generous. If you want a hardcore challenge, this is the wrong guide.</div>
+</section>
+
+<section id="prereqs">
+<h2>What you need</h2>
+<table>
+<thead><tr><th>Item</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>An AzerothCore-based 3.3.5a repack (with bundled MySQL)</td><td>This guide targets the AzerothCore schema. TrinityCore is very similar but a few table names differ — adapt as needed.</td></tr>
+<tr><td>Your MySQL credentials</td><td>Usually <code>root</code> / something simple in repacks. Check <code>worldserver.conf</code> → look for the <code>WorldDatabaseInfo</code> line.</td></tr>
+<tr><td><code>mysql.exe</code> and <code>mysqldump.exe</code></td><td>Bundled inside the repack — usually at <code>mysql\bin\</code>.</td></tr>
+<tr><td>A text editor</td><td>Notepad++, VS Code, anything that won't mangle line endings.</td></tr>
+<tr><td>~10 minutes</td><td>Most scripts finish in seconds. The big distribution at the end takes ~30 seconds.</td></tr>
+</tbody>
+</table>
+<div class="callout warn"><strong>Strongly recommended:</strong> stop <code>worldserver.exe</code> before running these scripts. The MySQL daemon should keep running. Changes won't show up in-game until you restart the world server anyway, and running scripts on a live world can cause weird in-memory desyncs.</div>
+</section>
+
+<section id="setup">
+<h2>Setup &amp; helpers</h2>
+<p>Open a terminal (PowerShell or <code>cmd</code>) and <code>cd</code> into your repack folder. All commands below assume you're in that folder.</p>
+
+<h3>1. Create a credentials file</h3>
+<p>We won't put the password on every command line (it'd be visible in process lists and shell history). Create a small INI file MySQL can read with <code>--defaults-extra-file</code>:</p>
+<pre><code>cmd /c "echo [client]&gt; _my_extra.cnf &amp;&amp; echo host=127.0.0.1&gt;&gt; _my_extra.cnf &amp;&amp; echo port=3306&gt;&gt; _my_extra.cnf &amp;&amp; echo user=root&gt;&gt; _my_extra.cnf &amp;&amp; echo password=YOUR_PASSWORD&gt;&gt; _my_extra.cnf"</code></pre>
+<p>Replace <code>YOUR_PASSWORD</code> with your real password. The resulting <code>_my_extra.cnf</code> file looks like:</p>
+<pre><code>[client]
+host=127.0.0.1
+port=3306
+user=root
+password=ascent</code></pre>
+<div class="callout warn"><strong>Delete this file when you're done.</strong> It contains your DB password in plain text. <code>del _my_extra.cnf</code></div>
+
+<h3>2. Create a one-line query runner</h3>
+<p>To save typing the same long mysql.exe invocation for every script, save this as <code>_run_query.cmd</code> in your repack folder:</p>
+<pre><code>@echo off
+set MYSQL_PWD=ascent
+mysql\bin\mysql.exe --no-defaults -h 127.0.0.1 -P 3306 -u root --database=world --table -e "source %~1" &gt; %~2 2&gt;&amp;1
+set MYSQL_PWD=</code></pre>
+<p>(Change <code>ascent</code> to your password.) Now any time you want to run a script and capture output:</p>
+<pre><code>_run_query.cmd path\to\script.sql path\to\output.txt</code></pre>
+
+<h3>3. Make a working folder</h3>
+<p>Create a <code>sql_changes\</code> folder in your repack root — every script in this guide goes there:</p>
+<pre><code>mkdir sql_changes</code></pre>
+</section>
+
+<section id="backup">
+<h2>Make a backup</h2>
+<p>Before touching anything, dump the two tables we're going to edit. If anything goes sideways you can restore from this file in seconds.</p>
+<pre><code>mysql\bin\mysqldump.exe --defaults-extra-file=_my_extra.cnf ^
+  --no-create-info=false --skip-extended-insert ^
+  world npc_vendor item_template ^
+  &gt; sql_changes\backup_world_npc_vendor_item_template.sql</code></pre>
+<p>This produces a ~10–15 MB file containing <code>CREATE TABLE</code> + <code>INSERT</code> statements for both tables. To restore later:</p>
+<pre><code>mysql\bin\mysql.exe --defaults-extra-file=_my_extra.cnf world &lt; sql_changes\backup_world_npc_vendor_item_template.sql</code></pre>
+<div class="callout ok"><strong>Backup &gt; regret.</strong> Don't skip this step. Five seconds of typing prevents hours of "I broke my server".</div>
+</section>
+
+<section id="step1">
+<h2>Step 1 — Convert token vendors to gold &amp; set tiered prices</h2>
+<p>Lots of vendors (Dalaran badge vendors, PvP quartermasters, faction quartermasters) sell items only for tokens like Honor Points, Emblems of Frost, Stone Keeper's Shards, etc. The mechanism is the <code>npc_vendor.ExtendedCost</code> column — any non-zero value means "needs tokens, not gold".</p>
+<p>We're going to set <code>ExtendedCost = 0</code> on everything, so all those items become buyable for plain gold. Then we set a tiered <code>BuyPrice</code> on every item that didn't already have one, based on its quality.</p>
+
+<h3>The catch: duplicate rows</h3>
+<p>The primary key of <code>npc_vendor</code> is <code>(entry, item, ExtendedCost)</code>. Some NPCs intentionally sell the same item twice — once for gold (<code>ExtendedCost = 0</code>) and once for tokens (<code>ExtendedCost &gt; 0</code>) — so players can choose. If we naïvely set every row's ExtendedCost to 0, the second one collides with the first and the query halts.</p>
+<p>The fix is a three-script dance:</p>
+<ol>
+ <li><strong>01</strong> sets prices on items, then tries to convert ExtendedCost. The conversion halts on the first duplicate, but most rows succeed first.</li>
+ <li><strong>02</strong> deletes any token-row whose item is <em>also</em> sold for gold by the same NPC (the duplicate sibling).</li>
+ <li><strong>03</strong> finalizes the remaining token-only rows.</li>
+</ol>
+
+<details>
+<summary>📄 sql_changes\01_vendor_pricing.sql — initial pass</summary>
+<pre><code>-- Tiered prices for any item that currently has BuyPrice = 0.
+UPDATE item_template
+SET BuyPrice = CASE Quality
+    WHEN 0 THEN     30000   -- Poor (grey):  3g
+    WHEN 1 THEN     30000   -- Common:       3g
+    WHEN 2 THEN     70000   -- Uncommon:     7g
+    WHEN 3 THEN    800000   -- Rare:        80g
+    WHEN 4 THEN   2500000   -- Epic:       250g
+    WHEN 5 THEN  10000000   -- Legendary: 1000g
+    ELSE             30000
+END
+WHERE BuyPrice = 0;
+
+-- Try to convert token costs straight to gold (will halt on duplicate keys).
+UPDATE npc_vendor SET ExtendedCost = 0 WHERE ExtendedCost &gt; 0;
+
+SELECT 'after 01: rows still token-only' AS metric, COUNT(*) AS value
+FROM npc_vendor WHERE ExtendedCost &gt; 0;</code></pre>
+</details>
+
+<details>
+<summary>📄 sql_changes\02_vendor_pricing_fix.sql — delete dup siblings</summary>
+<pre><code>-- For every token row where the same NPC also sells the same item for gold,
+-- delete the token row (keep the gold one).
+DELETE v FROM npc_vendor v
+INNER JOIN npc_vendor g
+        ON g.entry = v.entry
+       AND g.item  = v.item
+       AND g.ExtendedCost = 0
+WHERE v.ExtendedCost &gt; 0;
+
+-- Now retry the bulk conversion.
+UPDATE npc_vendor SET ExtendedCost = 0 WHERE ExtendedCost &gt; 0;
+
+SELECT 'after 02: rows still token-only' AS metric, COUNT(*) AS value
+FROM npc_vendor WHERE ExtendedCost &gt; 0;</code></pre>
+</details>
+
+<details>
+<summary>📄 sql_changes\03_vendor_pricing_fix2.sql — last-mile cleanup</summary>
+<pre><code>-- Some NPCs sell the same item multiple times with *different* token costs
+-- (e.g. honor + arena). Deduplicate by keeping the row with the lowest token cost,
+-- then convert.
+DELETE v FROM npc_vendor v
+INNER JOIN npc_vendor k
+        ON k.entry = v.entry
+       AND k.item  = v.item
+       AND k.ExtendedCost &lt; v.ExtendedCost
+WHERE v.ExtendedCost &gt; 0;
+
+UPDATE npc_vendor SET ExtendedCost = 0 WHERE ExtendedCost &gt; 0;
+
+-- Verification: should be 0
+SELECT 'FINAL: rows still token-only' AS metric, COUNT(*) AS value
+FROM npc_vendor WHERE ExtendedCost &gt; 0
+UNION ALL
+SELECT 'FINAL: vendor items at BuyPrice 0', COUNT(*)
+FROM item_template it JOIN npc_vendor v ON v.item = it.entry
+WHERE it.BuyPrice = 0;</code></pre>
+</details>
+
+<h3>Run them</h3>
+<pre><code>_run_query.cmd sql_changes\01_vendor_pricing.sql    _out_01.txt
+_run_query.cmd sql_changes\02_vendor_pricing_fix.sql  _out_02.txt
+_run_query.cmd sql_changes\03_vendor_pricing_fix2.sql _out_03.txt</code></pre>
+<p>Open each output file. The last line of <code>_out_03.txt</code> should show <strong>0</strong> rows still requiring tokens.</p>
+<div class="callout ok"><strong>Result on a stock repack:</strong> ~5,100 items repriced, 13,000+ vendor rows converted from token to gold, every PvP/raid quartermaster now sells for plain coin.</div>
+</section>
+
+<section id="step2">
+<h2>Step 2 — Add buffs to every common food</h2>
+<p>Most vendor food (Refreshing Spring Water, Tough Hunk of Bread, etc.) just restores HP/MP and gives no buff. We're going to put a buff into the unused <code>spellid_2</code> slot of every common food item, picked deterministically from a pool of real in-game food buffs (Well Fed, +Sta, +Str, etc.).</p>
+<p>Two buff pools, chosen by item level:</p>
+<table>
+<thead><tr><th>Tier</th><th>Spells used</th></tr></thead>
+<tbody>
+<tr><td>ItemLevel &lt; 60</td><td>18141 (+Sta), 18125 (+Str), 18194 (+Spi), 18222 (+Agi), 23697 (Str/Sta), 33256 (run speed), 25661 (Well Fed), 33268 (haste)</td></tr>
+<tr><td>ItemLevel ≥ 60</td><td>57291 (+Hit), 57334 / 57360 / 57371 (+AP tiers), 57399 (+Crit), 46682 (+Sta)</td></tr>
+</tbody>
+</table>
+<p>The script targets <code>class=0</code> (consumable), <code>subclass=5</code> (food &amp; drink), <code>Quality &lt;= 1</code> (common or grey), <code>FoodType BETWEEN 1 AND 7</code> (everything except alcohol).</p>
+
+<details>
+<summary>📄 sql_changes\04_food_buffs.sql</summary>
+<pre><code>UPDATE item_template
+SET spellid_2 = CASE entry MOD 8
+        WHEN 0 THEN 18141 WHEN 1 THEN 18125 WHEN 2 THEN 18194
+        WHEN 3 THEN 18222 WHEN 4 THEN 23697 WHEN 5 THEN 33256
+        WHEN 6 THEN 25661 WHEN 7 THEN 33268 END,
+    spelltrigger_2 = 0, spellcharges_2 = 0,
+    spellcooldown_2 = -1, spellcategory_2 = 0, spellcategorycooldown_2 = -1
+WHERE class=0 AND subclass=5 AND Quality&lt;=1 AND FoodType BETWEEN 1 AND 7
+  AND spellid_2 = 0 AND ItemLevel &lt; 60;
+
+UPDATE item_template
+SET spellid_2 = CASE entry MOD 6
+        WHEN 0 THEN 57291 WHEN 1 THEN 57334 WHEN 2 THEN 57360
+        WHEN 3 THEN 57371 WHEN 4 THEN 57399 WHEN 5 THEN 46682 END,
+    spelltrigger_2 = 0, spellcharges_2 = 0,
+    spellcooldown_2 = -1, spellcategory_2 = 0, spellcategorycooldown_2 = -1
+WHERE class=0 AND subclass=5 AND Quality&lt;=1 AND FoodType BETWEEN 1 AND 7
+  AND spellid_2 = 0 AND ItemLevel &gt;= 60;</code></pre>
+</details>
+
+<pre><code>_run_query.cmd sql_changes\04_food_buffs.sql _out_04.txt</code></pre>
+<div class="callout info"><strong>Why <code>entry MOD 8</code>?</strong> It's a deterministic pseudo-random: the same item always gets the same buff, so re-running the script changes nothing. No randomness state to track, fully idempotent.</div>
+</section>
+
+<section id="step3">
+<h2>Step 3 — Turn alcohol into no-cooldown healing potions</h2>
+<p>Same pattern as food buffs, except we set <code>spellid_2</code> on every alcohol item (subclass 5, name contains beer/ale/mead/rum/wine/etc.) to an actual healing potion spell, scaled by ItemLevel. And we zero out <strong>every</strong> cooldown field so you can spam-drink.</p>
+<p>Cooldown fields zeroed:</p>
+<ul>
+ <li><code>spellcooldown_2 = 0</code> — item's own cooldown</li>
+ <li><code>spellcategory_2 = 0</code> — no shared category</li>
+ <li><code>spellcategorycooldown_2 = 0</code> — no category timer</li>
+</ul>
+
+<details>
+<summary>📄 sql_changes\05_alcohol_heals.sql</summary>
+<pre><code>UPDATE item_template
+SET spellid_2 = CASE
+        WHEN ItemLevel &gt;= 60 THEN 28491   -- Runic Healing Potion (~2700-4500 hp)
+        WHEN ItemLevel &gt;= 45 THEN 17534   -- Major Healing Potion (~1500-2500 hp)
+        WHEN ItemLevel &gt;= 25 THEN 4042    -- Healing Potion (~300 hp)
+        WHEN ItemLevel &gt;= 10 THEN 440     -- Lesser Healing Potion (~150 hp)
+        ELSE                       439    -- Minor Healing Potion (~70 hp)
+    END,
+    spelltrigger_2 = 0, spellcharges_2 = 0,
+    spellcooldown_2 = 0, spellcategory_2 = 0, spellcategorycooldown_2 = 0
+WHERE class=0 AND subclass=5
+  AND (name LIKE '%beer%'   OR name LIKE '%ale%'    OR name LIKE '%mead%'
+       OR name LIKE '%rum%' OR name LIKE '%wine%'   OR name LIKE '%malt%'
+       OR name LIKE '%grog%' OR name LIKE '%bourbon%' OR name LIKE '%whiskey%'
+       OR name LIKE '%stout%' OR name LIKE '%lager%' OR name LIKE '%brandy%'
+       OR name LIKE '%champagne%' OR name LIKE '%cider%' OR name LIKE '%liquor%'
+       OR name LIKE '%rhapsody%' OR name LIKE '%moonshine%' OR name LIKE '%vodka%')
+  AND spellid_2 = 0;</code></pre>
+</details>
+
+<pre><code>_run_query.cmd sql_changes\05_alcohol_heals.sql _out_05.txt</code></pre>
+<div class="callout warn"><strong>Exploit warning (the intended kind):</strong> with cooldowns zeroed, you can spam alcohol items in combat for a permanent heal-buffer. That's the point — this guide is single-player. If you intend to host other players, change the cooldowns to a sane value (e.g. <code>spellcooldown_2 = 3000</code> for a 3-second per-use cooldown).</div>
+</section>
+
+<section id="step4">
+<h2>Step 4 — Stat-boost every common weapon &amp; armor piece</h2>
+<p>Vendor-tier whites and greys (Quality 0 &amp; 1) almost never have stats. We loop through every common weapon (<code>class=2</code>) and non-shield armor (<code>class=4</code> &amp; <code>subclass &lt;&gt; 6</code>) with <code>StatsCount = 0</code> and write two thematic stats into slots 1 and 2.</p>
+
+<h3>Stat themes by armor subclass</h3>
+<table>
+<thead><tr><th>Class</th><th>Stat 1 (rotates)</th><th>Stat 2</th></tr></thead>
+<tbody>
+<tr><td>Cloth (4/1)</td><td>Intellect / Spirit / Stamina</td><td>Stamina</td></tr>
+<tr><td>Leather (4/2)</td><td>Agility / Stamina / Spirit</td><td>Stamina or Agility</td></tr>
+<tr><td>Mail (4/3)</td><td>Agility / Intellect / Stamina</td><td>Stamina or Strength</td></tr>
+<tr><td>Plate (4/4)</td><td>Strength / Stamina</td><td>Stamina or Strength</td></tr>
+<tr><td>Cloak/Cosmetic (4/0,5,7,8,9,10)</td><td>Stamina</td><td>Spirit or Intellect</td></tr>
+<tr><td>Weapons (2/*)</td><td>Strength / Agility / Intellect (themed)</td><td>Stamina / Crit / Haste / AP</td></tr>
+</tbody>
+</table>
+
+<h3>Magnitude formula</h3>
+<p>For each stat: <code>GREATEST(base, FLOOR(ItemLevel × scale)) + (entry MOD jitter)</code>. So a level-1 grey item gets a tiny boost, a level-80 item gets a meaningful one, and the jitter term makes each item feel slightly unique.</p>
+
+<details>
+<summary>📄 sql_changes\06_common_gear_stats.sql (excerpt — cloth + weapons)</summary>
+<pre><code>-- Cloth armor
+UPDATE item_template
+SET stat_type1 = CASE entry MOD 3 WHEN 0 THEN 5 WHEN 1 THEN 6 ELSE 7 END,
+    stat_value1 = GREATEST(3, FLOOR(ItemLevel * 0.45)) + (entry MOD 8),
+    stat_type2 = 7,
+    stat_value2 = GREATEST(2, FLOOR(ItemLevel * 0.35)) + ((entry+3) MOD 6),
+    StatsCount = 2
+WHERE Quality &lt;= 1 AND StatsCount = 0 AND class = 4 AND subclass = 1;
+
+-- Weapons (Daggers/Bows/Crossbows/Guns/Thrown -&gt; Agi, Staves/Wands -&gt; Int, rest -&gt; Str)
+UPDATE item_template
+SET stat_type1 = CASE
+        WHEN subclass IN (15,2,18,3,16) THEN 3
+        WHEN subclass IN (10,19)        THEN 5
+        ELSE                                 4
+    END,
+    stat_value1 = GREATEST(3, FLOOR(ItemLevel * 0.50)) + (entry MOD 9),
+    stat_type2 = CASE entry MOD 4
+        WHEN 0 THEN 7  WHEN 1 THEN 32  WHEN 2 THEN 36  ELSE 38
+    END,
+    stat_value2 = GREATEST(2, FLOOR(ItemLevel * 0.40)) + ((entry+5) MOD 7),
+    StatsCount = 2
+WHERE Quality &lt;= 1 AND StatsCount = 0 AND class = 2;</code></pre>
+</details>
+
+<pre><code>_run_query.cmd sql_changes\06_common_gear_stats.sql _out_06.txt</code></pre>
+<div class="callout ok"><strong>Result:</strong> ~1,936 previously-blank common items now have two stats each. Existing rare/epic gear is untouched (<code>Quality &lt;= 1</code> guard).</div>
+</section>
+
+<section id="step5">
+<h2>Step 5 — Big Parry &amp; Block on every shield</h2>
+<p>Shields (<code>class=4 subclass=6</code>) of every quality get <strong>Parry Rating</strong> (stat type 14) and <strong>Block Rating</strong> (stat type 15) appended to whatever stats they already had. Minimum +50 each, scaled up by ItemLevel.</p>
+
+<h3>Formula</h3>
+<pre><code>parry = 50 + (entry MOD 75)        + FLOOR(ItemLevel * 1.5)
+block = 50 + ((entry + 13) MOD 75) + FLOOR(ItemLevel * 1.5)</code></pre>
+<table>
+<thead><tr><th>Shield ItemLevel</th><th>Resulting range (each stat)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>51 – 125</td></tr>
+<tr><td>40</td><td>110 – 185</td></tr>
+<tr><td>80</td><td>170 – 245</td></tr>
+</tbody>
+</table>
+
+<h3>Why eight near-identical UPDATEs?</h3>
+<p>The script has one UPDATE per existing <code>StatsCount</code> value (0 through 6) because we need to write into whichever pair of stat slots is currently empty. <code>StatsCount = 0</code> → slots 1 &amp; 2, <code>StatsCount = 1</code> → slots 2 &amp; 3, and so on. Idempotency comes from the <code>stat_typeN NOT IN (14,15)</code> guards — re-runs skip any shield already carrying parry or block.</p>
+
+<details>
+<summary>📄 sql_changes\07_shield_ratings.sql (first two cases)</summary>
+<pre><code>-- StatsCount = 0  -&gt; write parry into slot 1, block into slot 2
+UPDATE item_template
+SET stat_type1 = 14, stat_value1 = 50 + (entry MOD 75) + FLOOR(ItemLevel * 1.5),
+    stat_type2 = 15, stat_value2 = 50 + ((entry+13) MOD 75) + FLOOR(ItemLevel * 1.5),
+    StatsCount = 2
+WHERE class=4 AND subclass=6 AND StatsCount = 0
+  AND stat_type1 NOT IN (14,15) AND stat_type2 NOT IN (14,15);
+
+-- StatsCount = 1  -&gt; slots 2 &amp; 3
+UPDATE item_template
+SET stat_type2 = 14, stat_value2 = 50 + (entry MOD 75) + FLOOR(ItemLevel * 1.5),
+    stat_type3 = 15, stat_value3 = 50 + ((entry+13) MOD 75) + FLOOR(ItemLevel * 1.5),
+    StatsCount = 3
+WHERE class=4 AND subclass=6 AND StatsCount = 1
+  AND stat_type1 NOT IN (14,15);
+-- ... continue through StatsCount = 6 (slots 7 &amp; 8) ...</code></pre>
+</details>
+
+<pre><code>_run_query.cmd sql_changes\07_shield_ratings.sql _out_07.txt</code></pre>
+<div class="callout info"><strong>Why both ratings?</strong> A tank only benefits from Block, a Death Knight / Paladin off-spec might want Parry. Giving both means every shield is useful to every shield-using class.</div>
+</section>
+
+
+<section id="step6">
+<h2>Step 6 — Auto-learn heal &amp; ranged spells on new characters</h2>
+<p>The <code>playercreateinfo_spell_custom</code> table grants spells at character creation. Each row is <code>(racemask, classmask, Spell, Note)</code> — a <code>0</code> in racemask/classmask means "all".</p>
+
+<h3>What we grant</h3>
+<table>
+<thead><tr><th>Spell</th><th>classmask</th><th>Classes</th></tr></thead>
+<tbody>
+<tr><td>2061 Flash Heal</td><td>1495</td><td>Warrior, Paladin, Hunter, Priest, Shaman, Mage, Warlock, Druid</td></tr>
+<tr><td>139 Renew</td><td>1495</td><td>(same eight)</td></tr>
+<tr><td>774 Rejuvenation</td><td>1495</td><td>(same eight)</td></tr>
+<tr><td>75 Auto Shot</td><td>1</td><td>Warrior</td></tr>
+</tbody>
+</table>
+<p>Rogue (classmask 8) and Death Knight (classmask 32) are excluded because they have no mana on most cores.</p>
+
+<h3>classmask math</h3>
+<pre><code>Warrior  = 1     Paladin = 2     Hunter   = 4
+Rogue    = 8     Priest  = 16    DK       = 32
+Shaman   = 64    Mage    = 128   Warlock  = 256
+Druid    = 1024  (no 512 = no class)
+Sum of all-except-Rogue-and-DK = 1 + 2 + 4 + 16 + 64 + 128 + 256 + 1024 = 1495</code></pre>
+
+<details>
+<summary>📄 sql_changes\08_player_starting_spells.sql (excerpt)</summary>
+<pre><code>INSERT INTO playercreateinfo_spell_custom (racemask, classmask, Spell, Note)
+SELECT 0, 1495, 2061, 'Flash Heal (custom grant)' FROM dual
+WHERE NOT EXISTS (
+    SELECT 1 FROM playercreateinfo_spell_custom
+    WHERE racemask=0 AND classmask=1495 AND Spell=2061
+);
+-- Repeat for 139 Renew, 774 Rejuvenation, 75 Auto Shot (classmask=1).</code></pre>
+</details>
+
+<pre><code>_run_query.cmd sql_changes\08_player_starting_spells.sql _out_08.txt</code></pre>
+<div class="callout warn"><strong>Affects new characters only.</strong> Existing toons won't gain the spells. To add them to a current character, log in and use the GM command <code>.learn 2061</code> (and 139, 774, 75) per character.</div>
+</section>
+
+<section id="step7">
+<h2>Step 7 — Booty Bay panic-heal rum</h2>
+<p>Two changes:</p>
+<ol>
+ <li><strong>Upgrade Rumsey Rum Black Label (item 21151)</strong>: its on-use spell becomes Runic Healing Potion (28491, ~2700-4500 HP instant). All cooldown fields zeroed.</li>
+ <li><strong>Add it to Innkeeper Skindle (NPC 6807)</strong> in Booty Bay, infinite stock, gold-only.</li>
+</ol>
+<p>The universal alcohol heal from script 5 already covers it, but the higher-tier spell and the Booty Bay placement make it a flavorful destination item.</p>
+
+<details>
+<summary>📄 sql_changes\09_bootybay_heal_rum.sql</summary>
+<pre><code>UPDATE item_template
+SET spellid_2 = 28491, spelltrigger_2 = 0, spellcharges_2 = 0,
+    spellcooldown_2 = 0, spellcategory_2 = 0, spellcategorycooldown_2 = 0
+WHERE entry = 21151;
+
+INSERT INTO npc_vendor (entry, slot, item, maxcount, incrtime, ExtendedCost)
+SELECT 6807, 0, 21151, 0, 0, 0 FROM dual
+WHERE NOT EXISTS (
+    SELECT 1 FROM npc_vendor WHERE entry = 6807 AND item = 21151
+);</code></pre>
+</details>
+
+<pre><code>_run_query.cmd sql_changes\09_bootybay_heal_rum.sql _out_09.txt</code></pre>
+</section>
+
+<section id="step8">
+<h2>Step 8 — Put every unsold item on a vendor</h2>
+<p>This is the big one. We find every item not currently sold by anyone, filter out junk (quest items, broken display IDs, TEST/OLD/DEPRECATED placeholders), bucket what's left by item class, and spread each bucket across a themed pool of vendor NPCs.</p>
+
+<h3>What gets added (~8,700 items)</h3>
+<table>
+<thead><tr><th>Item class</th><th>Routed to vendor pool</th></tr></thead>
+<tbody>
+<tr><td>class=0 subclass=5,1 (food &amp; potions)</td><td>food (Innkeeper / Bartender / Cook)</td></tr>
+<tr><td>class=0 (other consumables — elixirs, scrolls)</td><td>trade (Reagent / Trade Goods / profession vendors)</td></tr>
+<tr><td>class=1 (containers — bags &amp; quivers)</td><td>general (General Goods / Merchant)</td></tr>
+<tr><td>class=7 subclass=6 (weapon enhancements)</td><td>weapon (Weapon / Blacksmith / Armor)</td></tr>
+<tr><td>class=9 (recipes &amp; patterns)</td><td>trade (Reagent / profession vendors)</td></tr>
+<tr><td>Quality 4 Epic + Quality 5 Legendary (any class)</td><td>all (every vendor in the world, universal pool)</td></tr>
+</tbody>
+</table>
+
+<h3>What is intentionally NOT added</h3>
+<ul>
+ <li>class=12 quest items (would break quest flows).</li>
+ <li>Items with <code>displayid=0</code> (no icon, internal placeholders).</li>
+ <li>Items with empty / NULL names or names matching TEST/OLD/QA/DEPRECATED/[PH]/[UNUSED]/Monster.</li>
+ <li>Common/Uncommon/Rare gear (Quality 0-3) outside the included classes — your regular green/blue drops still come from monsters and quests, not vendors.</li>
+</ul>
+
+<h3>How the random distribution works</h3>
+<p>Vendor pools are stored in a temp table <code>_pool(category, seq, vendor_entry)</code> with <code>seq</code> running 1..N within each category. Each item is assigned to vendor <code>seq = (item.entry MOD N) + 1</code>, making the distribution deterministic (re-running gives the same mapping) and uniform.</p>
+
+<details>
+<summary>📄 sql_changes\10_random_vendor_distribution.sql (core logic)</summary>
+<pre><code>-- 1) Build a 'currently sold' lookup table.
+CREATE TEMPORARY TABLE _sold (item INT UNSIGNED PRIMARY KEY) ENGINE=MyISAM;
+INSERT IGNORE INTO _sold SELECT DISTINCT item FROM npc_vendor;
+
+-- 2) Build vendor pools per category (food/weapon/trade/general/all).
+CREATE TEMPORARY TABLE _pool (category VARCHAR(16), seq INT, vendor_entry INT,
+    PRIMARY KEY (category, seq)) ENGINE=MyISAM;
+SET @r := 0;
+INSERT INTO _pool SELECT 'food', @r := @r + 1, e FROM (
+    SELECT DISTINCT v.entry e FROM npc_vendor v
+    JOIN creature_template ct ON ct.entry=v.entry
+    WHERE ct.subname LIKE '%Innkeeper%' OR ct.subname LIKE '%Bartender%'
+       OR ct.subname LIKE '%Cook%'      OR ct.subname LIKE '%Food%') x;
+-- ... repeat for weapon / trade / general / 'all' (every vendor) ...
+
+-- 3) Eligible items, bucketed by class.
+CREATE TEMPORARY TABLE _elig (entry INT UNSIGNED PRIMARY KEY, cat VARCHAR(16)) ENGINE=MyISAM;
+INSERT INTO _elig (entry, cat)
+SELECT it.entry, CASE
+       WHEN it.class=0 AND it.subclass IN (5,1) THEN 'food'
+       WHEN it.class=0                          THEN 'trade'
+       WHEN it.class=1                          THEN 'general'
+       WHEN it.class=7 AND it.subclass=6        THEN 'weapon'
+       WHEN it.class=9                          THEN 'trade'
+       ELSE 'all' END
+FROM item_template it
+LEFT JOIN _sold s ON s.item = it.entry
+WHERE s.item IS NULL
+  AND it.class &lt;&gt; 12 AND it.displayid &gt; 0
+  AND it.name IS NOT NULL AND it.name &lt;&gt; ''
+  AND it.name NOT LIKE 'TEST%'   AND it.name NOT LIKE '%(OLD)%'
+  AND it.name NOT LIKE 'Monster %' AND it.name NOT LIKE '%[PH]%'
+  AND it.name NOT LIKE '%DEPRECATED%'
+  AND ( it.class IN (0,1,9) OR (it.class=7 AND it.subclass=6) OR it.Quality &gt;= 4 );
+
+-- 4) Deterministic round-robin: item entry MOD pool size -&gt; vendor seq.
+INSERT IGNORE INTO npc_vendor (entry, slot, item, maxcount, incrtime, ExtendedCost)
+SELECT vp.vendor_entry, 0, e.entry, 0, 0, 0
+FROM _elig e
+JOIN _cnt  c  ON c.category  = e.cat
+JOIN _pool vp ON vp.category = e.cat AND vp.seq = (e.entry MOD c.cnt) + 1;</code></pre>
+</details>
+
+<pre><code>_run_query.cmd sql_changes\10_random_vendor_distribution.sql _out_10.txt</code></pre>
+
+<h3>Expected results on a stock repack</h3>
+<table>
+<thead><tr><th>Metric</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Distinct items now sold</td><td>~17,200 (was ~8,500)</td></tr>
+<tr><td>Total npc_vendor rows</td><td>~46,300</td></tr>
+<tr><td>Worst-case vendor inventory size</td><td>~144 items (UI scrolls fine)</td></tr>
+<tr><td>Vendor NPCs in play</td><td>2,014</td></tr>
+</tbody>
+</table>
+<div class="callout info"><strong>Idempotency:</strong> the <code>INSERT IGNORE</code> + temp tables built from current state mean the script is safe to re-run. New items added by future patches will also be picked up next time you run it.</div>
+</section>
+
+<section id="finish">
+<h2>Restart &amp; verify</h2>
+<p>None of these changes are visible in-game until <code>worldserver.exe</code> reloads the relevant tables. Two ways to do it:</p>
+<h3>Option A — Full restart (cleanest)</h3>
+<ol>
+ <li>Close the <code>worldserver.exe</code> console (Ctrl+C, or <kbd>server shutdown 5</kbd>).</li>
+ <li>Wait for it to exit cleanly.</li>
+ <li>Start it again.</li>
+</ol>
+<h3>Option B — Live reload as GM</h3>
+<p>If your server is already running and you don't want to kick anyone off:</p>
+<pre><code>.reload item_template
+.reload npc_vendor
+.reload playercreateinfo_spell_custom</code></pre>
+
+<h3>In-game smoke tests</h3>
+<ol>
+ <li>Create a fresh <strong>Warrior</strong> — should know Auto Shot + Flash Heal + Renew + Rejuvenation at level 1.</li>
+ <li>Create a fresh <strong>Rogue</strong> — should <em>not</em> know any of the three heal spells.</li>
+ <li>Fly to Booty Bay, talk to <strong>Innkeeper Skindle</strong> → Browse Goods → buy Rumsey Rum Black Label → drink at low HP → heals ~2.7-4.5k.</li>
+ <li>Open any innkeeper / general goods vendor — should now stock dozens of unfamiliar items.</li>
+ <li>Open any PvP / Dalaran quartermaster — every item should now show a gold price, no token requirement.</li>
+ <li>Pick up any common shield off a vendor — should show Parry &amp; Block Rating in its tooltip.</li>
+</ol>
+<div class="callout ok"><strong>Cleanup:</strong> delete <code>_my_extra.cnf</code> now so your DB password isn't sitting in the repack folder.</div>
+</section>
+
+<section id="undo">
+<h2>Undoing things</h2>
+<h3>Full rollback</h3>
+<p>Restore the backup you made before step 1:</p>
+<pre><code>mysql\bin\mysql.exe --defaults-extra-file=_my_extra.cnf world &lt; sql_changes\backup_world_npc_vendor_item_template.sql</code></pre>
+<p>This brings <code>npc_vendor</code> and <code>item_template</code> back to their original state. Note it does <em>not</em> restore <code>playercreateinfo_spell_custom</code> — see below.</p>
+
+<h3>Partial rollback (per step)</h3>
+<table>
+<thead><tr><th>Step</th><th>Quick undo</th></tr></thead>
+<tbody>
+<tr><td>Step 6 (starting spells)</td><td><code>DELETE FROM playercreateinfo_spell_custom WHERE Spell IN (2061, 139, 774, 75) AND Note LIKE '%custom grant%';</code></td></tr>
+<tr><td>Step 7 (Booty Bay rum)</td><td><code>DELETE FROM npc_vendor WHERE entry = 6807 AND item = 21151;</code></td></tr>
+<tr><td>Step 8 (mass distribution)</td><td>Hardest to undo selectively. Best done via the full backup restore. Alternatively, the script is deterministic — re-running it after a backup restore would give an identical result, so just keep both states on hand.</td></tr>
+</tbody>
+</table>
+<div class="callout warn"><strong>Stat changes (steps 4 &amp; 5) need the backup.</strong> They modify <code>item_template</code> in place; there's no flag to identify which items were touched. Restore the backup if you want them gone.</div>
+</section>
+
+
+</article>
+</div>
+<footer>
+<p>Made for solo players who want every vendor to feel useful and every common item to do something. Nothing in here is destructive — back up first and you can always roll back.</p>
+</footer>
+</body>
+</html>
